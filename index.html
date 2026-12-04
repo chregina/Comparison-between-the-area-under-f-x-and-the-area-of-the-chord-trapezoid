@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מעבדה 5: קעירות וטרפז | השוואת שטחים</title>
+
+  <!-- Google Fonts: Heebo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            copper: {
+              600: '#9a3412',
+              700: '#7c2d12',
+              800: '#63220d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-stone-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-700 text-white flex items-center justify-center shadow-md shrink-0 font-extrabold text-xl">
+          5
+        </div>
+        <div>
+          <span class="text-sm font-bold text-sky-700">מעבדה אינטראקטיבית 5 מתוך 5 • השוואת שטחים</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-sky-900 leading-snug mt-0.5">
+            השוואה בין שטח של <span dir="ltr" class="inline-block text-indigo-700">\(f(x)\)</span> לבין <span class="text-amber-700">שטח טרפז המיתר</span>
+          </h1>
+        </div>
+      </div>
+
+      <button type="button" onclick="resetLab()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm sm:text-base font-bold transition active:scale-95 cursor-pointer">
+        איפוס מעבדה
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Concept Card -->
+    <section class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-7 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-sm font-bold">הרעיון המרכזי</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+        מיקום המיתר ביחס לעקומה קובע איזה שטח גדול יותר
+      </h2>
+
+      <!-- Area Notation Explanation -->
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-lg sm:text-xl font-semibold text-slate-800 leading-relaxed">
+        <div class="flex items-start gap-3 p-4 rounded-2xl bg-teal-50/80 border border-teal-200">
+          <span class="w-4 h-4 rounded-full bg-teal-500 shrink-0 mt-2"></span>
+          <span><strong dir="ltr" class="inline-block text-teal-800">\(S_1\)</strong> — השטח הכלוא בין גרף הפונקציה <span dir="ltr" class="inline-block font-bold text-copper-700">\(f(x)\)</span> לציר ה-<span dir="ltr" class="inline-block font-bold">\(x\)</span> בתחום <span dir="ltr" class="inline-block font-bold">\([a, b]\)</span>.</span>
+        </div>
+        <div class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0 mt-2"></span>
+          <span><strong dir="ltr" class="inline-block text-amber-800">\(S_2\)</strong> — שטח טרפז המיתר המחבר את הקצוות <span dir="ltr" class="inline-block font-bold">\((a, f(a))\)</span> ו-<span dir="ltr" class="inline-block font-bold">\((b, f(b))\)</span> בתחום <span dir="ltr" class="inline-block font-bold">\([a, b]\)</span>.</span>
+        </div>
+      </div>
+
+      <div class="mt-4 p-5 rounded-2xl bg-stone-50 border border-stone-200 text-center">
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xl sm:text-2xl font-bold text-slate-900">
+          <span dir="ltr" class="inline-block">\(f''(x) &gt; 0 \Rightarrow S_1 &lt; S_2\)</span>
+          <span class="text-stone-300 hidden sm:inline">|</span>
+          <span dir="ltr" class="inline-block">\(f''(x) &lt; 0 \Rightarrow S_1 &gt; S_2\)</span>
+        </div>
+      </div>
+      <p class="mt-5 text-[clamp(0.95rem,1.7vw,1.25rem)] tracking-tight font-bold text-slate-800 leading-relaxed">
+        לכן, כדי לקבוע איזה שטח גדול יותר אין צורך לחשב אינטגרל — מספיק לבדוק את סימן הנגזרת השנייה <span dir="ltr" class="inline-block font-extrabold text-sky-800">\(f''(x)\)</span>!
+      </p>
+    </section>
+
+    <!-- Interactive Workspace -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Canvas Panel -->
+      <div class="lg:col-span-8 flex flex-col">
+        <div class="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 shadow-sm flex flex-col flex-1">
+          <!-- Active Formula & Interval Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">
+              הפונקציה <span dir="ltr" class="inline-block text-copper-700" id="activeFormulaBadge">\(f(x) = 0.25x^2 + 0.5\)</span>
+            </h3>
+            <span id="activeIntervalBadge" dir="ltr" class="px-3 py-1 rounded-xl bg-stone-100 border border-stone-200 text-xs sm:text-sm font-extrabold text-slate-700 tabular-nums">[0.80, 4.50]</span>
+          </div>
+
+          <!-- Coordinate System Pan & Zoom Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 p-2 rounded-2xl bg-stone-50 border border-stone-200/80">
+            <div class="inline-flex rounded-xl bg-white p-1 border border-stone-200 shadow-xs">
+              <button type="button" id="tool-bounds" onclick="setInteractionMode('bounds')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">
+                הזזת גבולות (<span dir="ltr" class="inline-block">\(a, b\)</span>)
+              </button>
+              <button type="button" id="tool-pan" onclick="setInteractionMode('pan')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />
+                </svg>
+                <span>הזזת מערכת צירים</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex items-center gap-1 bg-white rounded-xl p-1 border border-stone-200" dir="ltr">
+                <button type="button" onclick="panBy(-0.2, 0)" title="הזז צירים שמאלה" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-slate-700 font-bold text-sm transition cursor-pointer">←</button>
+                <button type="button" onclick="panBy(0, 0.2)" title="הזז צירים למעלה" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-slate-700 font-bold text-sm transition cursor-pointer">↑</button>
+                <button type="button" onclick="panBy(0, -0.2)" title="הזז צירים למטה" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-slate-700 font-bold text-sm transition cursor-pointer">↓</button>
+                <button type="button" onclick="panBy(0.2, 0)" title="הזז צירים ימינה" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-slate-700 font-bold text-sm transition cursor-pointer">→</button>
+              </div>
+              <div class="inline-flex items-center gap-1 bg-white rounded-xl p-1 border border-stone-200" dir="ltr">
+                <button type="button" onclick="zoomBy(0.8)" title="הגדל תצוגה" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-slate-700 font-extrabold text-base transition cursor-pointer">+</button>
+                <button type="button" onclick="zoomBy(1.25)" title="הקטן תצוגה" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-slate-700 font-extrabold text-base transition cursor-pointer">−</button>
+              </div>
+              <button type="button" onclick="resetView()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+                מרכז צירים
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="w-full flex-1 min-h-[340px] sm:min-h-[420px] relative rounded-2xl overflow-hidden bg-stone-50/60 border border-stone-100">
+            <canvas id="lab5Canvas" class="w-full h-full block cursor-ew-resize touch-none"></canvas>
+          </div>
+          <div class="mt-3.5 text-sm sm:text-base font-medium text-slate-700 bg-stone-50 rounded-2xl p-3.5 border border-stone-100 leading-relaxed">
+            הקו המקווקו הוא <strong>המיתר</strong> היוצר את הטרפז. גררו את הגבולות <span dir="ltr" class="inline-block font-bold text-teal-700">\(a\)</span> ו-<span dir="ltr" class="inline-block font-bold text-slate-900">\(b\)</span> (בתחום <span dir="ltr" class="inline-block font-bold">\([-10, 10]\)</span>) או הזיזו את מערכת הצירים כדי לראות את ההבדל בין העקומה לטרפז.
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Panel -->
+      <div class="lg:col-span-4 flex flex-col">
+        <div class="bg-white rounded-3xl border border-stone-200 p-5 shadow-sm space-y-5 flex-1">
+          <!-- Concavity Presets -->
+          <div>
+            <div class="text-base font-bold text-slate-800 mb-2">פונקציות מוכנות לקעירות:</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="concUpBtn" onclick="setConcType('up')" class="px-3 py-3 rounded-xl text-sm font-bold border transition cursor-pointer"><span class="block">קעורה מעלה</span><span dir="ltr" class="block mt-0.5">\(f'' &gt; 0\)</span></button>
+              <button type="button" id="concDownBtn" onclick="setConcType('down')" class="px-3 py-3 rounded-xl text-sm font-bold border transition cursor-pointer"><span class="block">קעורה מטה</span><span dir="ltr" class="block mt-0.5">\(f'' &lt; 0\)</span></button>
+            </div>
+          </div>
+
+          <!-- Bounds Sliders [-10, 10] -->
+          <div class="space-y-3">
+            <div>
+              <label for="concASlider" class="flex items-center justify-between text-base font-bold text-slate-800 mb-1">
+                <span>קצה שמאלי של התחום (<span dir="ltr" class="inline-block text-teal-700">\(a\)</span>)</span>
+                <span id="concAVal" class="px-3 py-0.5 rounded-lg bg-teal-100 text-teal-800 font-extrabold text-base tabular-nums" dir="ltr">a = 0.80</span>
+              </label>
+              <input id="concASlider" type="range" min="-10.0" max="10.0" step="0.05" value="0.8" dir="ltr" class="w-full h-3 bg-stone-200 rounded-lg cursor-pointer accent-teal-600" />
+            </div>
+
+            <div>
+              <label for="concBSlider" class="flex items-center justify-between text-base font-bold text-slate-800 mb-1">
+                <span>קצה ימני של התחום (<span dir="ltr" class="inline-block text-sky-800">\(b\)</span>)</span>
+                <span id="concBVal" class="px-3 py-0.5 rounded-lg bg-sky-100 text-sky-900 font-extrabold text-base tabular-nums" dir="ltr">b = 4.50</span>
+              </label>
+              <input id="concBSlider" type="range" min="-10.0" max="10.0" step="0.05" value="4.5" dir="ltr" class="w-full h-3 bg-stone-200 rounded-lg cursor-pointer accent-sky-600" />
+              <div class="flex justify-between text-xs text-slate-400 mt-0.5" dir="ltr">
+                <span>-10</span>
+                <span>0</span>
+                <span>10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Area Cards (S1 always on the left) -->
+          <div class="grid grid-cols-2 gap-3" dir="ltr">
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-center" dir="rtl">
+              <div class="text-sm font-bold text-teal-800">שטח עקומה <span dir="ltr" class="inline-block">\(S_1\)</span></div>
+              <div id="concCurveVal" class="text-2xl font-extrabold text-teal-700 tabular-nums mt-1" dir="ltr">0.00</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center" dir="rtl">
+              <div class="text-sm font-bold text-amber-800">שטח טרפז <span dir="ltr" class="inline-block">\(S_2\)</span></div>
+              <div id="concTrapVal" class="text-2xl font-extrabold text-amber-700 tabular-nums mt-1" dir="ltr">0.00</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Concavity Verdict -->
+          <div id="concStatusBox" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center transition-all">
+            <div class="text-sm font-bold text-amber-700 mb-1">מסקנה מקעירות</div>
+            <div id="concVerdict" class="text-2xl font-extrabold text-amber-900" dir="ltr">S₁ &lt; S₂</div>
+            <div id="concDetail" class="text-sm sm:text-base text-amber-800 mt-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Function Builder Card for f(x) -->
+    <section class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-sm font-bold">בונה הפונקציה <span dir="ltr" class="inline-block">\(f(x)\)</span></span>
+          <span class="text-sm text-slate-500 font-medium">הקלידו כל תבנית פונקציה והשוו בין שטח העקומה לטרפז בתחום <span dir="ltr" class="inline-block font-bold">\([-10, 10]\)</span></span>
+        </div>
+      </div>
+
+      <!-- Equation Input Form -->
+      <form id="fnBuilderForm" class="flex flex-col sm:flex-row gap-3" novalidate>
+        <div class="flex-1 min-w-0 flex items-center bg-stone-50 border-2 border-stone-200 focus-within:border-sky-600 focus-within:bg-white rounded-2xl px-4 py-2.5 transition" dir="ltr">
+          <span class="text-copper-700 font-extrabold text-lg sm:text-xl select-none mr-2.5 shrink-0">f(x) =</span>
+          <input
+            id="fnInput"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="לדוגמה: 0.25*x^2 + 0.5 או 6 - 0.12*x^2"
+            class="w-full min-w-0 bg-transparent text-slate-900 font-bold text-base sm:text-lg focus:outline-none placeholder:text-slate-400 placeholder:font-normal"
+          />
+        </div>
+        <button type="submit" class="px-6 py-3 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white text-base font-extrabold shadow-sm transition active:scale-95 shrink-0 cursor-pointer">
+          בנה <span dir="ltr" class="inline-block">\(f(x)\)</span>
+        </button>
+      </form>
+
+      <!-- Inline Error Box -->
+      <div id="fnErrorBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm sm:text-base font-bold"></div>
+
+      <!-- Quick Math Symbol Insert Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs sm:text-sm font-bold text-slate-500 ml-1">הוספה מהירה:</span>
+        <button type="button" onclick="insertToken('^2')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition cursor-pointer" dir="ltr">\(x^2\)</button>
+        <button type="button" onclick="insertToken('sqrt(x+10)')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition cursor-pointer" dir="ltr">\(\sqrt{x+10}\)</button>
+        <button type="button" onclick="insertToken('sin(x)')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition cursor-pointer" dir="ltr">\(\sin(x)\)</button>
+        <button type="button" onclick="insertToken('cos(x)')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition cursor-pointer" dir="ltr">\(\cos(x)\)</button>
+        <button type="button" onclick="insertToken('ln(x+11)')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition cursor-pointer" dir="ltr">\(\ln(x+11)\)</button>
+        <button type="button" onclick="insertToken('exp(0.3*x)')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-sm font-bold transition cursor-pointer" dir="ltr">\(e^{0.3x}\)</button>
+      </div>
+
+      <!-- Ready-to-Explore Function Presets -->
+      <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-stone-100">
+        <span class="text-xs sm:text-sm font-bold text-slate-500 ml-1">דוגמאות מוכנות:</span>
+        <button type="button" onclick="loadDefaultFunction()" class="px-3.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-sm font-bold transition cursor-pointer">ברירת מחדל</button>
+        <button type="button" onclick="loadPresetFunction('0.25*x^2 + 0.5')" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-sm font-bold transition cursor-pointer" dir="ltr">\(0.25x^2 + 0.5\)</button>
+        <button type="button" onclick="loadPresetFunction('2.5*sqrt(x + 1)')" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-sm font-bold transition cursor-pointer" dir="ltr">\(2.5\sqrt{x + 1}\)</button>
+        <button type="button" onclick="loadPresetFunction('5*exp(-0.3*x) + 0.5')" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 text-sm font-bold transition cursor-pointer" dir="ltr">\(5e^{-0.3x} + 0.5\)</button>
+        <button type="button" onclick="loadPresetFunction('6 - 0.12*x^2')" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-sm font-bold transition cursor-pointer" dir="ltr">\(6 - 0.12x^2\)</button>
+        <button type="button" onclick="loadPresetFunction('0.05*x^3 + 3')" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-900 text-sm font-bold transition cursor-pointer" dir="ltr">\(0.05x^3 + 3\)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER CREDIT ==================== -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center">
+    <p class="text-sm sm:text-base font-bold text-slate-600">
+      הוכן על ידי רגינה צ'ולסקי
+    </p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-base font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * LAB 5 STANDALONE SCRIPT: CONCAVITY & SECANT TRAPEZOID COMPARISON
+     * Includes movable coordinate system (pan/zoom), [-10, 10] bounds,
+     * automatic second-derivative concavity check, and custom f(x) builder.
+     * =========================================================================
+     */
+    const BOUND_MIN = -10.0;
+    const BOUND_MAX = 10.0;
+
+    const state = {
+      interactionMode: 'bounds', // 'bounds' | 'pan'
+      concType: 'up',            // 'up' | 'down'
+      concA: 0.8,
+      concB: 4.5,
+      // Custom function state
+      isCustomF: false,
+      customF: null,
+      formulaText: '0.25*x^2 + 0.5',
+      // Movable coordinate system viewport
+      viewXMin: -0.4,
+      viewXMax: 5.8,
+      viewYMin: -0.6,
+      viewYMax: 7.2,
+      userPanned: false,
+      // Pointer interaction state
+      dragHandle: null,          // 'a' | 'b' | 'auto' | 'pan' | null
+      dragStartX: 0,
+      panStartClientX: 0,
+      panStartClientY: 0,
+      panStartView: null,
+      lastMap: null,
+      lastConcDetailHtml: '',
+    };
+
+    const COLORS = {
+      s1Fill: 'rgba(20, 184, 166, 0.34)',
+      s1Stroke: '#0d9488',
+      s2Fill: 'rgba(245, 158, 11, 0.34)',
+      s2Stroke: '#d97706',
+      curve: '#7c2d12',
+      curveMuted: 'rgba(124, 45, 18, 0.28)',
+      axis: '#64748b',
+      grid: '#e7e5e4',
+    };
+
+    const MATH_FNS = {
+      sin: Math.sin,
+      cos: Math.cos,
+      tan: Math.tan,
+      asin: Math.asin,
+      acos: Math.acos,
+      atan: Math.atan,
+      sqrt: Math.sqrt,
+      abs: Math.abs,
+      ln: Math.log,
+      log: (v) => (Math.log10 ? Math.log10(v) : Math.log(v) / Math.LN10),
+      exp: Math.exp,
+      floor: Math.floor,
+      ceil: Math.ceil,
+      round: Math.round,
+    };
+
+    /** Tokenize a math expression with implicit multiplication support */
+    function tokenizeMath(rawInput) {
+      let s = String(rawInput || '').trim();
+      s = s.replace(/^\s*(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i, '');
+      s = s
+        .replace(/[−–—]/g, '-')
+        .replace(/[×·]/g, '*')
+        .replace(/[÷]/g, '/')
+        .replace(/π/g, 'pi')
+        .replace(/²/g, '^2')
+        .replace(/³/g, '^3');
+
+      const tokens = [];
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if (/\s/.test(ch)) {
+          i++;
+          continue;
+        }
+        if (/[0-9.]/.test(ch)) {
+          let num = '';
+          let dots = 0;
+          while (i < s.length && /[0-9.]/.test(s[i])) {
+            if (s[i] === '.') dots++;
+            num += s[i++];
+          }
+          if (dots > 1 || num === '.') {
+            throw new Error('נמצא מספר לא תקין במשוואה.');
+          }
+          tokens.push({ type: 'num', value: parseFloat(num) });
+          continue;
+        }
+        if (/[a-zA-Z]/.test(ch)) {
+          let id = '';
+          while (i < s.length && /[a-zA-Z0-9]/.test(s[i])) {
+            id += s[i++];
+          }
+          tokens.push({ type: 'id', value: id.toLowerCase() });
+          continue;
+        }
+        if ('+-*/^()'.includes(ch)) {
+          tokens.push({ type: 'op', value: ch });
+          i++;
+          continue;
+        }
+        throw new Error(`תו לא מוכר במשוואה: "${ch}"`);
+      }
+
+      if (tokens.length === 0) {
+        throw new Error('אנא הקלידו ביטוי מתמטי עבור f(x).');
+      }
+
+      // Insert implicit multiplication (e.g., 2x, 3(x-1), 2sin(x))
+      const out = [];
+      for (let k = 0; k < tokens.length; k++) {
+        const cur = tokens[k];
+        if (out.length > 0) {
+          const prev = out[out.length - 1];
+          const prevIsVal =
+            prev.type === 'num' ||
+            (prev.type === 'id' && !(prev.value in MATH_FNS)) ||
+            (prev.type === 'op' && prev.value === ')');
+          const curStartsVal =
+            cur.type === 'num' ||
+            cur.type === 'id' ||
+            (cur.type === 'op' && cur.value === '(');
+          if (prevIsVal && curStartsVal) {
+            out.push({ type: 'op', value: '*' });
+          }
+        }
+        out.push(cur);
+      }
+      return out;
+    }
+
+    /** Safe recursive-descent parser compiling an expression string to (x) => number */
+    function compileMathExpression(rawInput) {
+      const tokens = tokenizeMath(rawInput);
+      let pos = 0;
+
+      const peek = () => tokens[pos] || null;
+      const consume = () => tokens[pos++];
+
+      function parseExpr() {
+        let left = parseTerm();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const right = parseTerm();
+          const l = left;
+          left = op === '+' ? (x) => l(x) + right(x) : (x) => l(x) - right(x);
+        }
+        return left;
+      }
+
+      function parseTerm() {
+        let left = parseUnary();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+          const op = consume().value;
+          const right = parseUnary();
+          const l = left;
+          left = op === '*' ? (x) => l(x) * right(x) : (x) => l(x) / right(x);
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'op' && peek().value === '+') {
+          consume();
+          return parseUnary();
+        }
+        if (peek() && peek().type === 'op' && peek().value === '-') {
+          consume();
+          const operand = parseUnary();
+          return (x) => -operand(x);
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        const base = parsePrimary();
+        if (peek() && peek().type === 'op' && peek().value === '^') {
+          consume();
+          const expFn = parseUnary();
+          return (x) => Math.pow(base(x), expFn(x));
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) {
+          throw new Error('המשוואה נקטעה באמצע — בדקו סוגריים ופעולות.');
+        }
+        if (tok.type === 'num') {
+          consume();
+          const val = tok.value;
+          return () => val;
+        }
+        if (tok.type === 'op' && tok.value === '(') {
+          consume();
+          const inner = parseExpr();
+          const close = peek();
+          if (!close || close.type !== 'op' || close.value !== ')') {
+            throw new Error('חסר סוגר סוגר ")" במשוואה.');
+          }
+          consume();
+          return inner;
+        }
+        if (tok.type === 'id') {
+          consume();
+          const name = tok.value;
+          if (name === 'x') return (x) => x;
+          if (name === 'pi') return () => Math.PI;
+          if (name === 'e') return () => Math.E;
+          if (name in MATH_FNS) {
+            const open = peek();
+            if (!open || open.type !== 'op' || open.value !== '(') {
+              throw new Error(`לאחר הפונקציה "${name}" יש לכתוב סוגריים, למשל ${name}(x).`);
+            }
+            consume();
+            const arg = parseExpr();
+            const close = peek();
+            if (!close || close.type !== 'op' || close.value !== ')') {
+              throw new Error(`חסר סוגר סוגר ")" עבור ${name}(...).`);
+            }
+            consume();
+            const mathFn = MATH_FNS[name];
+            return (x) => mathFn(arg(x));
+          }
+          throw new Error(`פונקציה או משתנה לא מוכרים: "${name}". השתמשו במשתנה x בלבד.`);
+        }
+        throw new Error(`מיקום לא תקין של "${tok.value}" במשוואה.`);
+      }
+
+      const fn = parseExpr();
+      if (pos < tokens.length) {
+        throw new Error(`חלק מיותר במשוואה סביב "${tokens[pos].value}".`);
+      }
+      return fn;
+    }
+
+    /** Active function f(x) — custom expression or built-in concavity preset */
+    function activeF(x) {
+      if (state.isCustomF && typeof state.customF === 'function') {
+        return state.customF(x);
+      }
+      return state.concType === 'up'
+        ? 0.25 * x * x + 0.5
+        : 2.5 * Math.sqrt(x + 0.1);
+    }
+
+    /** Numerical second derivative f''(x) via central second difference */
+    function numericDeriv2(fn, x) {
+      const h = 1e-3;
+      const yp = fn(x + h);
+      const y0 = fn(x);
+      const ym = fn(x - h);
+      if (!Number.isFinite(yp) || !Number.isFinite(y0) || !Number.isFinite(ym)) return NaN;
+      return (yp - 2 * y0 + ym) / (h * h);
+    }
+
+    /** Safely render KaTeX formulas */
+    function renderMathSafe(root = document.body) {
+      try {
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(root, {
+            delimiters: [
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+            throwOnError: false,
+          });
+        }
+      } catch (err) {
+        console.warn('KaTeX error:', err);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    /** Strict LTR number formatting so minus sign is always on the left */
+    function formatSignedLTR(val, showPlus = false) {
+      if (!Number.isFinite(val)) return '—';
+      if (Math.abs(val) < 0.005) return '0.00';
+      const absStr = Math.abs(val).toFixed(2);
+      if (val < 0) return `-${absStr}`;
+      return showPlus ? `+${absStr}` : absStr;
+    }
+
+    /** Numerical Simpson integration with NaN safety */
+    function integrate(fn, a, b, n = 220) {
+      if (Math.abs(b - a) < 1e-9) return 0;
+      const steps = n % 2 === 0 ? n : n + 1;
+      const h = (b - a) / steps;
+      const fa = fn(a);
+      const fb = fn(b);
+      if (!Number.isFinite(fa) || !Number.isFinite(fb)) return NaN;
+      let sum = fa + fb;
+      for (let i = 1; i < steps; i++) {
+        const y = fn(a + i * h);
+        if (!Number.isFinite(y)) return NaN;
+        sum += (i % 2 === 0 ? 2 : 4) * y;
+      }
+      return (h / 3) * sum;
+    }
+
+    /** Choose clean readable grid step for any viewport span */
+    function niceStep(span, targetTicks = 6) {
+      if (!Number.isFinite(span) || span <= 0) return 1;
+      const raw = span / targetTicks;
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      const mult = norm <= 1.2 ? 1 : norm <= 2.5 ? 2 : norm <= 5.5 ? 5 : 10;
+      return mult * mag;
+    }
+
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(rect.width, 280);
+      const height = Math.max(rect.height, 260);
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      return { ctx, width, height };
+    }
+
+    function createMapper(width, height, xMin, xMax, yMin, yMax, pad = { l: 56, r: 44, t: 38, b: 42 }) {
+      const plotW = width - pad.l - pad.r;
+      const plotH = height - pad.t - pad.b;
+      return {
+        toX: (x) => pad.l + ((x - xMin) / (xMax - xMin)) * plotW,
+        toY: (y) => pad.t + plotH - ((y - yMin) / (yMax - yMin)) * plotH,
+        fromX: (px) => xMin + ((px - pad.l) / plotW) * (xMax - xMin),
+        fromY: (py) => yMin + ((pad.t + plotH - py) / plotH) * (yMax - yMin),
+        xMin, xMax, yMin, yMax, pad, plotW, plotH,
+      };
+    }
+
+    /** Draw clipped gridlines, panned axes, arrows, and crisp LTR tick numbers */
+    function drawAxes(ctx, map, { xStep = 1, yStep = 1 } = {}) {
+      const { toX, toY, xMin, xMax, yMin, yMax, pad, plotW, plotH } = map;
+      ctx.save();
+      ctx.direction = 'ltr';
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, plotW, plotH);
+      ctx.clip();
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      const firstX = Math.ceil(xMin / xStep) * xStep;
+      for (let x = firstX; x <= xMax + 1e-9; x += xStep) {
+        const px = toX(x);
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + plotH); ctx.stroke();
+      }
+      const firstY = Math.ceil(yMin / yStep) * yStep;
+      for (let y = firstY; y <= yMax + 1e-9; y += yStep) {
+        const py = toY(y);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + plotW, py); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.l, pad.t, plotW, plotH);
+
+      const xZeroVisible = yMin <= 0 && yMax >= 0;
+      const yZeroVisible = xMin <= 0 && xMax >= 0;
+      const yAxisY = xZeroVisible ? toY(0) : pad.t + plotH;
+      const xAxisX = yZeroVisible ? toX(0) : pad.l;
+
+      ctx.strokeStyle = COLORS.axis;
+      ctx.fillStyle = COLORS.axis;
+      ctx.lineWidth = 1.8;
+
+      ctx.beginPath(); ctx.moveTo(pad.l - 6, yAxisY); ctx.lineTo(pad.l + plotW + 10, yAxisY); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pad.l + plotW + 10, yAxisY);
+      ctx.lineTo(pad.l + plotW + 2, yAxisY - 5);
+      ctx.lineTo(pad.l + plotW + 2, yAxisY + 5);
+      ctx.closePath(); ctx.fill();
+
+      ctx.beginPath(); ctx.moveTo(xAxisX, pad.t + plotH + 6); ctx.lineTo(xAxisX, pad.t - 10); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xAxisX, pad.t - 10);
+      ctx.lineTo(xAxisX - 5, pad.t - 2);
+      ctx.lineTo(xAxisX + 5, pad.t - 2);
+      ctx.closePath(); ctx.fill();
+
+      ctx.font = '800 18px Heebo, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'left'; ctx.fillText('x', pad.l + plotW + 13, yAxisY + 6);
+      ctx.textAlign = 'center'; ctx.fillText('y', xAxisX, pad.t - 16);
+
+      const fmtTick = (v) => {
+        const clean = Math.abs(v) < 1e-6 ? 0 : Number(v.toFixed(2));
+        return Number.isInteger(clean) ? String(clean) : clean.toFixed(1);
+      };
+
+      const xTickBaselineY = (xZeroVisible && yAxisY < pad.t + plotH - 20) ? yAxisY + 20 : pad.t + plotH + 22;
+      const yTickRightX = (yZeroVisible && xAxisX > pad.l + 32) ? xAxisX - 10 : pad.l - 10;
+
+      ctx.font = '700 14.5px Heebo, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      for (let x = firstX; x <= xMax + 1e-9; x += xStep) {
+        if (yZeroVisible && Math.abs(x) < 1e-6) continue;
+        const px = toX(x);
+        if (px < pad.l + 6 || px > pad.l + plotW - 6) continue;
+        ctx.fillText(fmtTick(x), px, xTickBaselineY);
+      }
+
+      ctx.textAlign = 'right';
+      for (let y = firstY; y <= yMax + 1e-9; y += yStep) {
+        if (xZeroVisible && Math.abs(y) < 1e-6) continue;
+        const py = toY(y);
+        if (py < pad.t + 8 || py > pad.t + plotH - 8) continue;
+        ctx.fillText(fmtTick(y), yTickRightX, py + 5);
+      }
+      ctx.restore();
+    }
+
+    function drawCurve(ctx, map, fn, xStart, xEnd, color, lineWidth = 2.8, dashed = false) {
+      if (xEnd <= xStart) return;
+      const steps = 220;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      if (dashed) ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const x = xStart + (i / steps) * (xEnd - xStart);
+        const y = fn(x);
+        if (!Number.isFinite(y) || Math.abs(y) > 1e4) {
+          started = false;
+          continue;
+        }
+        const px = map.toX(x);
+        const py = map.toY(y);
+        if (!started) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function shadeBetween(ctx, map, fnTop, fnBottom, xStart, xEnd, fillStyle, strokeStyle = null) {
+      if (xEnd <= xStart) return;
+      const steps = 140;
+      let ptsTop = [];
+      let ptsBot = [];
+
+      const flush = () => {
+        if (ptsTop.length < 2) {
+          ptsTop = [];
+          ptsBot = [];
+          return;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ptsTop.forEach(([px, py], idx) => {
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        for (let i = ptsBot.length - 1; i >= 0; i--) {
+          ctx.lineTo(ptsBot[i][0], ptsBot[i][1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+        ptsTop = [];
+        ptsBot = [];
+      };
+
+      for (let i = 0; i <= steps; i++) {
+        const x = xStart + (i / steps) * (xEnd - xStart);
+        const yt = fnTop(x);
+        const yb = fnBottom(x);
+        if (Number.isFinite(yt) && Number.isFinite(yb) && Math.abs(yt) < 1e4 && Math.abs(yb) < 1e4) {
+          ptsTop.push([map.toX(x), map.toY(yt)]);
+          ptsBot.push([map.toX(x), map.toY(yb)]);
+        } else {
+          flush();
+        }
+      }
+      flush();
+    }
+
+    function drawPoint(ctx, map, x, y, color = '#0f172a', radius = 6) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(map.toX(x), map.toY(y), radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLabelPill(ctx, x, y, text, textColor, bgColor = 'rgba(255,255,255,0.94)', borderColor = null, dir = 'ltr') {
+      ctx.save();
+      ctx.direction = dir;
+      ctx.font = '800 17px Heebo, sans-serif';
+      const w = ctx.measureText(text).width + 18;
+      const h = 30;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 10);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      if (borderColor) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 1);
+      ctx.restore();
+    }
+
+    /** Convert user-typed expression into clean LaTeX */
+    function exprToLatex(raw) {
+      let s = String(raw || '').trim()
+        .replace(/^\s*(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i, '')
+        .replace(/[−–—]/g, '-')
+        .replace(/[×·]/g, '*')
+        .replace(/²/g, '^2')
+        .replace(/³/g, '^3');
+
+      const replaceBalancedCall = (str, fnName, builder) => {
+        const pattern = new RegExp(`\\b${fnName}\\s*\\(`, 'gi');
+        let result = '';
+        let lastIndex = 0;
+        let match;
+        while ((match = pattern.exec(str)) !== null) {
+          result += str.slice(lastIndex, match.index);
+          let depth = 1;
+          let i = pattern.lastIndex;
+          while (i < str.length && depth > 0) {
+            if (str[i] === '(') depth++;
+            else if (str[i] === ')') depth--;
+            i++;
+          }
+          const inner = str.slice(pattern.lastIndex, depth === 0 ? i - 1 : i);
+          result += builder(inner);
+          lastIndex = i;
+          pattern.lastIndex = i;
+        }
+        return result + str.slice(lastIndex);
+      };
+
+      s = replaceBalancedCall(s, 'sqrt', (inner) => `\\sqrt{${inner}}`);
+      s = replaceBalancedCall(s, 'exp', (inner) => `e^{${inner}}`);
+      s = s.replace(/\b(sin|cos|tan|asin|acos|atan|ln|log)\b/gi, (_, fn) => `\\${fn.toLowerCase()}`);
+      s = s.replace(/\bpi\b/gi, '\\pi');
+      s = s.replace(/\^\(([^()]+)\)/g, '^{$1}');
+      s = s.replace(/\^(-?[0-9.]+|[a-zA-Z])/g, '^{$1}');
+      s = s.replace(/\s*\*\s*(?=[a-zA-Z\\(])/g, '');
+      s = s.replace(/\s*\*\s*/g, ' \\cdot ');
+      return s;
+    }
+
+    /** Refresh active KaTeX formula display above the canvas */
+    function updateFormulaBadge() {
+      const badge = document.getElementById('activeFormulaBadge');
+      if (!badge) return;
+      let latexStr = '';
+      if (state.isCustomF) {
+        latexStr = exprToLatex(state.formulaText);
+      } else {
+        latexStr = state.concType === 'up'
+          ? '0.25x^2 + 0.5'
+          : '2.5\\sqrt{x + 0.1}';
+      }
+      badge.textContent = `\\(f(x) = ${latexStr}\\)`;
+      renderMathSafe(badge);
+    }
+
+    /** Switch between dragging bounds and panning the coordinate system */
+    function setInteractionMode(mode) {
+      state.interactionMode = mode;
+      const isPan = mode === 'pan';
+      const boundsBtn = document.getElementById('tool-bounds');
+      const panBtn = document.getElementById('tool-pan');
+      const canvas = document.getElementById('lab5Canvas');
+
+      if (boundsBtn) {
+        boundsBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ' +
+          (!isPan ? 'bg-sky-700 text-white shadow-sm' : 'text-slate-600 hover:bg-stone-100');
+      }
+      if (panBtn) {
+        panBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 ' +
+          (isPan ? 'bg-sky-700 text-white shadow-sm' : 'text-slate-600 hover:bg-stone-100');
+      }
+      if (canvas) {
+        canvas.classList.toggle('cursor-grab', isPan);
+        canvas.classList.toggle('cursor-ew-resize', !isPan);
+      }
+    }
+
+    /** Pan viewport by fraction of current width/height */
+    function panBy(dxFrac, dyFrac) {
+      const spanX = state.viewXMax - state.viewXMin;
+      const spanY = state.viewYMax - state.viewYMin;
+      state.viewXMin += dxFrac * spanX;
+      state.viewXMax += dxFrac * spanX;
+      state.viewYMin += dyFrac * spanY;
+      state.viewYMax += dyFrac * spanY;
+      state.userPanned = true;
+      renderLab();
+    }
+
+    /** Zoom viewport around current center */
+    function zoomBy(factor) {
+      const cx = 0.5 * (state.viewXMin + state.viewXMax);
+      const cy = 0.5 * (state.viewYMin + state.viewYMax);
+      const newHalfX = Math.min(25, Math.max(1.2, 0.5 * (state.viewXMax - state.viewXMin) * factor));
+      const newHalfY = Math.min(60, Math.max(1.2, 0.5 * (state.viewYMax - state.viewYMin) * factor));
+      state.viewXMin = cx - newHalfX;
+      state.viewXMax = cx + newHalfX;
+      state.viewYMin = cy - newHalfY;
+      state.viewYMax = cy + newHalfY;
+      state.userPanned = true;
+      renderLab();
+    }
+
+    /** Automatically fit viewport to active bounds [a, b] and function values */
+    function fitViewToCurrent(showNotification = false) {
+      const loX = state.concA;
+      const hiX = state.concB;
+      const span = Math.max(hiX - loX, 3.2);
+      const padX = Math.max(0.8, span * 0.22);
+      state.viewXMin = Math.max(BOUND_MIN - 1.5, loX - padX);
+      state.viewXMax = Math.min(BOUND_MAX + 1.5, hiX + padX);
+
+      let minY = 0;
+      let maxY = 2.0;
+      const sampleLo = Math.max(BOUND_MIN, state.viewXMin);
+      const sampleHi = Math.min(BOUND_MAX, state.viewXMax);
+      for (let i = 0; i <= 80; i++) {
+        const x = sampleLo + (i / 80) * (sampleHi - sampleLo);
+        const y = activeF(x);
+        if (Number.isFinite(y) && Math.abs(y) < 500) {
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
+        }
+      }
+      const spanY = Math.max(maxY - minY, 3.0);
+      state.viewYMin = minY - spanY * 0.16;
+      state.viewYMax = maxY + spanY * 0.22;
+      state.userPanned = false;
+      renderLab();
+      if (showNotification) showToast('מערכת הצירים מורכזה לתחום הנוכחי.');
+    }
+
+    function resetView() {
+      fitViewToCurrent(true);
+    }
+
+    /** Keep a moved bound inside the visible X range when adjusting sliders */
+    function ensureRangeVisible(xVal) {
+      const spanX = state.viewXMax - state.viewXMin;
+      const margin = spanX * 0.1;
+      if (xVal < state.viewXMin + margin) {
+        const shift = xVal - (state.viewXMin + margin);
+        state.viewXMin += shift;
+        state.viewXMax += shift;
+      } else if (xVal > state.viewXMax - margin) {
+        const shift = xVal - (state.viewXMax - margin);
+        state.viewXMin += shift;
+        state.viewXMax += shift;
+      }
+    }
+
+    function syncSliders() {
+      const caSlider = document.getElementById('concASlider');
+      const cbSlider = document.getElementById('concBSlider');
+      if (caSlider) caSlider.value = state.concA;
+      if (cbSlider) cbSlider.value = state.concB;
+    }
+
+    function updatePresetButtonStyles() {
+      const activeCls = 'px-3 py-3 rounded-xl text-sm font-bold border transition cursor-pointer bg-sky-50 border-sky-400 text-sky-900 shadow-sm';
+      const idleCls = 'px-3 py-3 rounded-xl text-sm font-bold border transition cursor-pointer bg-white border-stone-200 text-slate-600 hover:bg-stone-50';
+
+      document.getElementById('concUpBtn').className = (!state.isCustomF && state.concType === 'up') ? activeCls : idleCls;
+      document.getElementById('concDownBtn').className = (!state.isCustomF && state.concType === 'down') ? activeCls : idleCls;
+    }
+
+    function setConcType(type) {
+      setBuilderError('');
+      state.isCustomF = false;
+      state.customF = null;
+      state.concType = type;
+      if (type === 'down' && state.concA < 0) {
+        state.concA = 0.8;
+        if (state.concB < state.concA + 0.5) state.concB = 4.5;
+        syncSliders();
+      }
+      const input = document.getElementById('fnInput');
+      if (input) input.value = '';
+      updatePresetButtonStyles();
+      updateFormulaBadge();
+      fitViewToCurrent(false);
+    }
+
+    function setBuilderError(msg) {
+      const box = document.getElementById('fnErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function insertToken(token) {
+      const input = document.getElementById('fnInput');
+      if (!input) return;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + token + input.value.slice(end);
+      const nextPos = start + token.length;
+      input.focus();
+      input.setSelectionRange(nextPos, nextPos);
+    }
+
+    function applyCustomFunction(rawExpr) {
+      setBuilderError('');
+      try {
+        const compiled = compileMathExpression(rawExpr);
+
+        const lo = state.concA;
+        const hi = Math.max(state.concB, state.concA + 1.0);
+        let validCount = 0;
+        const samples = 80;
+        for (let i = 1; i < samples; i++) {
+          const x = lo + (i / samples) * (hi - lo);
+          const y = compiled(x);
+          if (Number.isFinite(y) && Math.abs(y) < 1e5) validCount++;
+        }
+        if (validCount < samples * 0.65) {
+          throw new Error('הפונקציה אינה מוגדרת בחלק גדול מהתחום הנוכחי (למשל שורש או לוגריתם של מספר שלילי). נסו להזיז גבולות או לשנות ביטוי.');
+        }
+
+        state.isCustomF = true;
+        state.customF = compiled;
+        state.formulaText = rawExpr.trim().replace(/^\s*(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i, '');
+        updatePresetButtonStyles();
+        updateFormulaBadge();
+        fitViewToCurrent(false);
+        showToast('הפונקציה f(x) נבנתה בהצלחה!');
+      } catch (err) {
+        setBuilderError(err.message || 'שגיאה בפענוח המשוואה — בדקו את הכתיב ונסו שוב.');
+      }
+    }
+
+    function loadPresetFunction(exprStr) {
+      const input = document.getElementById('fnInput');
+      if (input) input.value = exprStr;
+      applyCustomFunction(exprStr);
+    }
+
+    function loadDefaultFunction() {
+      setBuilderError('');
+      state.isCustomF = false;
+      state.customF = null;
+      const input = document.getElementById('fnInput');
+      if (input) input.value = '';
+      updatePresetButtonStyles();
+      updateFormulaBadge();
+      fitViewToCurrent(false);
+      showToast('חזרת לפונקציית ברירת המחדל.');
+    }
+
+    /** Analyze concavity of activeF across (a, b) */
+    function analyzeConcavity(a, b) {
+      if (b - a < 0.04) return 'flat';
+      let hasPos = false;
+      let hasNeg = false;
+      const samples = 50;
+      for (let i = 1; i < samples; i++) {
+        const x = a + (i / samples) * (b - a);
+        const d2 = numericDeriv2(activeF, x);
+        if (!Number.isFinite(d2)) return 'undef';
+        if (d2 > 1e-3) hasPos = true;
+        if (d2 < -1e-3) hasNeg = true;
+      }
+      if (hasPos && !hasNeg) return 'up';
+      if (hasNeg && !hasPos) return 'down';
+      if (!hasPos && !hasNeg) return 'flat';
+      return 'mixed';
+    }
+
+    /** Main render routine */
+    function renderLab() {
+      const canvas = document.getElementById('lab5Canvas');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      const xMin = state.viewXMin;
+      const xMax = state.viewXMax;
+      const yMin = state.viewYMin;
+      const yMax = state.viewYMax;
+      const map = createMapper(width, height, xMin, xMax, yMin, yMax);
+      state.lastMap = map;
+
+      drawAxes(ctx, map, {
+        xStep: niceStep(xMax - xMin, 6),
+        yStep: niceStep(yMax - yMin, 5),
+      });
+
+      const clampX = (px, margin = 46) => Math.min(Math.max(px, map.pad.l + margin), width - map.pad.r - margin);
+      const clampY = (py, margin = 20) => Math.min(Math.max(py, map.pad.t + margin), height - map.pad.b - margin);
+
+      const a = state.concA;
+      const b = state.concB;
+      const fa = activeF(a);
+      const fb = activeF(b);
+      const sCurve = integrate(activeF, a, b);
+      const sTrap = (Number.isFinite(fa) && Number.isFinite(fb)) ? ((fa + fb) / 2) * (b - a) : NaN;
+      const valid = Number.isFinite(sCurve) && Number.isFinite(sTrap);
+
+      document.getElementById('activeIntervalBadge').textContent = `[${formatSignedLTR(a)}, ${formatSignedLTR(b)}]`;
+      document.getElementById('concAVal').textContent = `a = ${formatSignedLTR(a)}`;
+      document.getElementById('concBVal').textContent = `b = ${formatSignedLTR(b)}`;
+      document.getElementById('concCurveVal').textContent = formatSignedLTR(sCurve);
+      document.getElementById('concTrapVal').textContent = formatSignedLTR(sTrap);
+
+      const concBox = document.getElementById('concStatusBox');
+      const concVerdict = document.getElementById('concVerdict');
+      const concDetail = document.getElementById('concDetail');
+
+      const setConcDetailHtml = (html) => {
+        if (state.lastConcDetailHtml !== html) {
+          state.lastConcDetailHtml = html;
+          concDetail.innerHTML = html;
+          renderMathSafe(concDetail);
+        }
+      };
+
+      if (!valid) {
+        concBox.className = 'p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center transition-all';
+        concVerdict.className = 'text-xl font-extrabold text-rose-900';
+        concVerdict.textContent = 'תחום הגדרה חלקי';
+        concDetail.className = 'text-sm text-rose-800 mt-1';
+        setConcDetailHtml('הפונקציה אינה מוגדרת בחלק מהתחום [a, b] — הזיזו את הגבולות.');
+      } else if (Math.abs(b - a) < 0.02) {
+        concBox.className = 'p-4 rounded-2xl bg-stone-100 border border-stone-300 text-center transition-all';
+        concVerdict.className = 'text-2xl font-extrabold text-slate-900';
+        concVerdict.textContent = 'S₁ = S₂ = 0';
+        concDetail.className = 'text-sm sm:text-base text-slate-700 mt-1';
+        setConcDetailHtml('הגבולות מתלכדים ולכן שני השטחים מתאפסים');
+      } else {
+        const conc = analyzeConcavity(a, b);
+        const diff = sCurve - sTrap;
+
+        if (Math.abs(diff) < 0.02) {
+          concBox.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center transition-all';
+          concVerdict.className = 'text-2xl font-extrabold text-emerald-900';
+          concVerdict.textContent = 'S₁ = S₂';
+          concDetail.className = 'text-sm sm:text-base text-emerald-800 mt-1';
+          setConcDetailHtml(conc === 'flat'
+            ? 'הפונקציה ליניארית בתחום, <span dir="ltr" class="inline-block font-bold">\\(f\'\'(x) = 0\\)</span> — העקומה והמיתר מתלכדים'
+            : 'השטחים מעל ומתחת למיתר מקזזים זה את זה בתחום זה');
+        } else if (diff < 0) {
+          concBox.className = 'p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center transition-all';
+          concVerdict.className = 'text-2xl font-extrabold text-amber-900';
+          concVerdict.textContent = 'S₁ < S₂';
+          concDetail.className = 'text-sm sm:text-base text-amber-800 mt-1';
+          setConcDetailHtml(conc === 'up'
+            ? 'קעורה כלפי מעלה, <span dir="ltr" class="inline-block font-bold">\\(f\'\'(x) &gt; 0\\)</span> — המיתר מעל העקומה ולכן הטרפז גדול יותר'
+            : 'שטח הטרפז גדול משטח העקומה בתחום — קעירות משתנה בתחום');
+        } else {
+          concBox.className = 'p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center transition-all';
+          concVerdict.className = 'text-2xl font-extrabold text-teal-900';
+          concVerdict.textContent = 'S₁ > S₂';
+          concDetail.className = 'text-sm sm:text-base text-teal-800 mt-1';
+          setConcDetailHtml(conc === 'down'
+            ? 'קעורה כלפי מטה, <span dir="ltr" class="inline-block font-bold">\\(f\'\'(x) &lt; 0\\)</span> — המיתר מתחת לעקומה ולכן העקומה גדולה יותר'
+            : 'שטח העקומה גדול משטח הטרפז בתחום — קעירות משתנה בתחום');
+        }
+      }
+
+      const secant = (x) => (b - a > 1e-6 && Number.isFinite(fa) && Number.isFinite(fb))
+        ? fa + ((fb - fa) / (b - a)) * (x - a)
+        : NaN;
+
+      // Clipped plot drawing
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(map.pad.l, map.pad.t, map.plotW, map.plotH);
+      ctx.clip();
+
+      if (valid && b > a + 1e-4) {
+        if (sCurve <= sTrap) {
+          shadeBetween(ctx, map, secant, () => 0, a, b, COLORS.s2Fill, COLORS.s2Stroke);
+          shadeBetween(ctx, map, activeF, () => 0, a, b, COLORS.s1Fill, COLORS.s1Stroke);
+        } else {
+          shadeBetween(ctx, map, activeF, () => 0, a, b, COLORS.s1Fill, COLORS.s1Stroke);
+          shadeBetween(ctx, map, secant, () => 0, a, b, COLORS.s2Fill, COLORS.s2Stroke);
+        }
+      }
+
+      // Dashed context outside [a, b], solid curve inside [a, b]
+      if (a > xMin) drawCurve(ctx, map, activeF, xMin, Math.min(a, xMax), COLORS.curveMuted, 2.2, true);
+      if (b < xMax) drawCurve(ctx, map, activeF, Math.max(b, xMin), xMax, COLORS.curveMuted, 2.2, true);
+      if (b > a) drawCurve(ctx, map, activeF, Math.max(a, xMin), Math.min(b, xMax), COLORS.curve, 3.0);
+      if (valid && b > a + 1e-4) drawCurve(ctx, map, secant, a, b, COLORS.s2Stroke, 2.6, true);
+
+      // Vertical bound guides at x = a and x = b
+      ctx.save();
+      ctx.strokeStyle = COLORS.s1Stroke;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(map.toX(a), map.pad.t); ctx.lineTo(map.toX(a), map.pad.t + map.plotH); ctx.stroke();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(map.toX(b), map.pad.t); ctx.lineTo(map.toX(b), map.pad.t + map.plotH); ctx.stroke();
+      ctx.restore();
+
+      if (Number.isFinite(fa)) drawPoint(ctx, map, a, fa, COLORS.s1Stroke, 6.5);
+      if (Number.isFinite(fb)) drawPoint(ctx, map, b, fb, '#0f172a', 6.5);
+
+      const handleY = (yMin <= 0 && yMax >= 0) ? 0 : yMin + (yMax - yMin) * 0.08;
+      drawPoint(ctx, map, a, handleY, COLORS.s1Stroke, 7);
+      drawPoint(ctx, map, b, handleY, '#0f172a', 7);
+
+      ctx.restore();
+
+      // Midpoint advantage pill
+      if (valid && b > a + 0.35) {
+        const mid = (a + b) / 2;
+        const fMid = activeF(mid);
+        const sMid = secant(mid);
+        if (mid >= xMin && mid <= xMax && Number.isFinite(fMid) && Number.isFinite(sMid)) {
+          if (Math.abs(sMid - fMid) > (yMax - yMin) * 0.04) {
+            const advY = (sMid + fMid) / 2;
+            if (sMid > fMid) {
+              drawLabelPill(ctx, clampX(map.toX(mid), 72), clampY(map.toY(advY)), 'יתרון S₂ (טרפז)', COLORS.s2Stroke, 'rgba(255,255,255,0.95)', COLORS.s2Stroke, 'rtl');
+            } else {
+              drawLabelPill(ctx, clampX(map.toX(mid), 72), clampY(map.toY(advY)), 'יתרון S₁ (עקומה)', COLORS.s1Stroke, 'rgba(255,255,255,0.95)', COLORS.s1Stroke, 'rtl');
+            }
+          }
+        }
+      }
+
+      // Bound label pills a and b
+      const pillBaseY = clampY(map.toY(handleY) - 28, 22);
+      const aVis = a >= xMin && a <= xMax;
+      const bVis = b >= xMin && b <= xMax;
+      if (Math.abs(b - a) < 0.02 && aVis) {
+        drawLabelPill(ctx, clampX(map.toX(a), 64), pillBaseY, `a=b=${formatSignedLTR(a)}`, '#0f172a', 'rgba(255,255,255,0.96)', '#0f172a');
+      } else {
+        const axPx = clampX(map.toX(a), 48);
+        const bxPx = clampX(map.toX(b), 48);
+        const tooClose = aVis && bVis && Math.abs(bxPx - axPx) < 105;
+        if (aVis) {
+          drawLabelPill(ctx, axPx, tooClose ? clampY(map.toY(handleY) + 28, 22) : pillBaseY, `a=${formatSignedLTR(a)}`, COLORS.s1Stroke, 'rgba(255,255,255,0.95)', COLORS.s1Stroke);
+        }
+        if (bVis) {
+          drawLabelPill(ctx, bxPx, pillBaseY, `b=${formatSignedLTR(b)}`, '#0f172a', 'rgba(255,255,255,0.95)', '#0f172a');
+        }
+      }
+    }
+
+    function setConcA(val, keepVisible = false) {
+      const clamped = Math.min(BOUND_MAX, Math.max(BOUND_MIN, val));
+      state.concA = Math.round(clamped * 20) / 20;
+      if (state.concB < state.concA) state.concB = state.concA;
+      if (keepVisible) ensureRangeVisible(state.concA);
+      syncSliders();
+      renderLab();
+    }
+
+    function setConcB(val, keepVisible = false) {
+      const clamped = Math.min(BOUND_MAX, Math.max(state.concA, val));
+      state.concB = Math.round(clamped * 20) / 20;
+      if (keepVisible) ensureRangeVisible(state.concB);
+      syncSliders();
+      renderLab();
+    }
+
+    /** Attach canvas drag (pan axes OR drag bounds a, b) and mouse-wheel zoom */
+    function attachCanvasInteractions() {
+      const canvas = document.getElementById('lab5Canvas');
+      if (!canvas) return;
+
+      const getMathX = (e) => {
+        if (!state.lastMap) return null;
+        const rect = canvas.getBoundingClientRect();
+        return state.lastMap.fromX(e.clientX - rect.left);
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.lastMap) return;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        if (state.interactionMode === 'pan' || e.shiftKey) {
+          state.dragHandle = 'pan';
+          state.panStartClientX = e.clientX;
+          state.panStartClientY = e.clientY;
+          state.panStartView = {
+            xMin: state.viewXMin,
+            xMax: state.viewXMax,
+            yMin: state.viewYMin,
+            yMax: state.viewYMax,
+          };
+          canvas.classList.add('cursor-grabbing');
+          return;
+        }
+
+        const mathX = getMathX(e);
+        if (mathX === null) return;
+
+        if (Math.abs(state.concB - state.concA) < 0.12) {
+          state.dragHandle = 'auto';
+          state.dragStartX = mathX;
+        } else {
+          const distA = Math.abs(mathX - state.concA);
+          const distB = Math.abs(mathX - state.concB);
+          state.dragHandle = distA <= distB ? 'a' : 'b';
+          if (state.dragHandle === 'a') setConcA(mathX, false);
+          else setConcB(mathX, false);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.dragHandle || !state.lastMap) return;
+
+        if (state.dragHandle === 'pan' && state.panStartView) {
+          const dxPx = e.clientX - state.panStartClientX;
+          const dyPx = e.clientY - state.panStartClientY;
+          const v = state.panStartView;
+          const dxMath = -(dxPx / state.lastMap.plotW) * (v.xMax - v.xMin);
+          const dyMath = (dyPx / state.lastMap.plotH) * (v.yMax - v.yMin);
+          state.viewXMin = v.xMin + dxMath;
+          state.viewXMax = v.xMax + dxMath;
+          state.viewYMin = v.yMin + dyMath;
+          state.viewYMax = v.yMax + dyMath;
+          state.userPanned = true;
+          renderLab();
+          return;
+        }
+
+        const mathX = getMathX(e);
+        if (mathX === null) return;
+
+        if (state.dragHandle === 'auto') {
+          if (Math.abs(mathX - state.dragStartX) < 0.04) return;
+          state.dragHandle = mathX < state.concA ? 'a' : 'b';
+        }
+        if (state.dragHandle === 'a') setConcA(mathX, false);
+        else if (state.dragHandle === 'b') setConcB(mathX, false);
+      });
+
+      const stopDrag = () => {
+        state.dragHandle = null;
+        state.panStartView = null;
+        canvas.classList.remove('cursor-grabbing');
+      };
+      canvas.addEventListener('pointerup', stopDrag);
+      canvas.addEventListener('pointercancel', stopDrag);
+
+      // Mouse wheel zoom centered on cursor position
+      canvas.addEventListener('wheel', (e) => {
+        if (!state.lastMap) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mx = state.lastMap.fromX(e.clientX - rect.left);
+        const my = state.lastMap.fromY(e.clientY - rect.top);
+        const factor = e.deltaY < 0 ? 0.88 : 1.14;
+        const spanX = state.viewXMax - state.viewXMin;
+        const spanY = state.viewYMax - state.viewYMin;
+        const newSpanX = Math.min(50, Math.max(2.4, spanX * factor));
+        const newSpanY = Math.min(120, Math.max(2.4, spanY * factor));
+        const rx = (mx - state.viewXMin) / spanX;
+        const ry = (my - state.viewYMin) / spanY;
+        state.viewXMin = mx - rx * newSpanX;
+        state.viewXMax = state.viewXMin + newSpanX;
+        state.viewYMin = my - ry * newSpanY;
+        state.viewYMax = state.viewYMin + newSpanY;
+        state.userPanned = true;
+        renderLab();
+      }, { passive: false });
+    }
+
+    function resetLab() {
+      setBuilderError('');
+      state.isCustomF = false;
+      state.customF = null;
+      state.concType = 'up';
+      state.concA = 0.8;
+      state.concB = 4.5;
+      const input = document.getElementById('fnInput');
+      if (input) input.value = '';
+      syncSliders();
+      updatePresetButtonStyles();
+      updateFormulaBadge();
+      setInteractionMode('bounds');
+      fitViewToCurrent(false);
+      showToast('המעבדה אופסה בהצלחה!');
+    }
+
+    // ==================== EVENT BINDING & BOOTSTRAP ====================
+    document.getElementById('fnBuilderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      applyCustomFunction(document.getElementById('fnInput').value);
+    });
+
+    document.getElementById('concASlider').addEventListener('input', (e) => {
+      setConcA(parseFloat(e.target.value), true);
+    });
+    document.getElementById('concBSlider').addEventListener('input', (e) => {
+      setConcB(parseFloat(e.target.value), true);
+    });
+
+    attachCanvasInteractions();
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderLab, 60);
+    });
+
+    window.addEventListener('load', () => {
+      syncSliders();
+      updatePresetButtonStyles();
+      updateFormulaBadge();
+      setInteractionMode('bounds');
+      renderMathSafe(document.body);
+      fitViewToCurrent(false);
+    });
+  </script>
+</body>
+</html>
